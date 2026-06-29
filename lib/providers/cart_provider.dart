@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/product_model.dart';
+import '../services/local/storage_service.dart';
 
 class CartProvider extends ChangeNotifier {
   List<CartItem> _items = [];
@@ -12,15 +13,14 @@ class CartProvider extends ChangeNotifier {
   int get totalItems => _items.length;
 
   // Get subtotal
-  double get subtotal => _items.fold(
-    0.0,
-        (sum, item) => sum + item.totalPrice,
-  );
+  double get subtotal => _items.fold(0.0, (sum, item) => sum + item.totalPrice);
 
   // Get total discount
   double get totalDiscount => _items.fold(
     0.0,
-        (sum, item) => sum + ((item.product.originalPrice - item.product.price) * item.quantity),
+    (sum, item) =>
+        sum +
+        ((item.product.originalPrice - item.product.price) * item.quantity),
   );
 
   // Get shipping charges
@@ -29,6 +29,10 @@ class CartProvider extends ChangeNotifier {
   // Get total
   double get total => subtotal + shippingCharges;
 
+  CartProvider() {
+    loadFromLocal();
+  }
+
   // Add item to cart
   void addItem({
     required Product product,
@@ -36,30 +40,26 @@ class CartProvider extends ChangeNotifier {
     required String size,
     int quantity = 1,
   }) {
-    final existingItem = _items.firstWhere(
-          (item) =>
-      item.product.id == product.id &&
+    final existingIndex = _items.indexWhere(
+      (item) =>
+          item.product.id == product.id &&
           item.selectedColor == color &&
           item.selectedSize == size,
-      orElse: () => CartItem(
-        product: product,
-        quantity: 0,
-        selectedColor: color,
-        selectedSize: size,
-      ),
     );
 
-    if (existingItem.quantity > 0) {
+    if (existingIndex != -1) {
       // Update quantity if exists
-      existingItem.quantity += quantity;
+      _items[existingIndex].quantity += quantity;
     } else {
       // Add new item
-      _items.add(CartItem(
-        product: product,
-        quantity: quantity,
-        selectedColor: color,
-        selectedSize: size,
-      ));
+      _items.add(
+        CartItem(
+          product: product,
+          quantity: quantity,
+          selectedColor: color,
+          selectedSize: size,
+        ),
+      );
     }
 
     notifyListeners();
@@ -69,8 +69,8 @@ class CartProvider extends ChangeNotifier {
   // Remove item from cart
   void removeItem(String productId, {String? color, String? size}) {
     _items.removeWhere(
-          (item) =>
-      item.product.id == productId &&
+      (item) =>
+          item.product.id == productId &&
           (color == null || item.selectedColor == color) &&
           (size == null || item.selectedSize == size),
     );
@@ -78,19 +78,48 @@ class CartProvider extends ChangeNotifier {
     _saveToLocal();
   }
 
+  // Remove at index
+  void removeAt(int index) {
+    if (index >= 0 && index < _items.length) {
+      _items.removeAt(index);
+      notifyListeners();
+      _saveToLocal();
+    }
+  }
+
   // Update quantity
-  void updateQuantity(String productId, int newQuantity, {String? color, String? size}) {
-    final item = _items.firstWhere(
-          (item) =>
-      item.product.id == productId &&
+  void updateQuantity(
+    String productId,
+    int newQuantity, {
+    String? color,
+    String? size,
+  }) {
+    final index = _items.indexWhere(
+      (item) =>
+          item.product.id == productId &&
           (color == null || item.selectedColor == color) &&
           (size == null || item.selectedSize == size),
     );
 
-    if (newQuantity <= 0) {
-      removeItem(productId, color: color, size: size);
-    } else {
-      item.quantity = newQuantity;
+    if (index != -1) {
+      if (newQuantity <= 0) {
+        _items.removeAt(index);
+      } else {
+        _items[index].quantity = newQuantity;
+      }
+      notifyListeners();
+      _saveToLocal();
+    }
+  }
+
+  // Update item quantity by index
+  void updateQuantityByIndex(int index, int newQuantity) {
+    if (index >= 0 && index < _items.length) {
+      if (newQuantity <= 0) {
+        _items.removeAt(index);
+      } else {
+        _items[index].quantity = newQuantity;
+      }
       notifyListeners();
       _saveToLocal();
     }
@@ -103,12 +132,66 @@ class CartProvider extends ChangeNotifier {
     _saveToLocal();
   }
 
-  // Load from local storage
-  void _saveToLocal() {
-    // Implement local storage save
+  // Check if product in cart
+  bool isInCart(String productId) {
+    return _items.any((item) => item.product.id == productId);
   }
 
+  // Get item count for product
+  int getItemCount(String productId) {
+    final item = _items.firstWhere(
+      (item) => item.product.id == productId,
+      orElse: () => CartItem(
+        product: Product(
+          id: '',
+          name: '',
+          brand: '',
+          description: '',
+          price: 0,
+          originalPrice: 0,
+          discount: 0,
+          rating: 0,
+          reviews: 0,
+          images: [],
+          colors: [],
+          sizes: [],
+          category: '',
+          subCategory: '',
+          inStock: false,
+          isFeatured: false,
+          isOnSale: false,
+          createdAt: DateTime.now(),
+          warranty: '',
+          returnPolicy: '',
+        ),
+        quantity: 0,
+        selectedColor: '',
+        selectedSize: '',
+      ),
+    );
+    return item.quantity;
+  }
+
+  // Save to local storage
+  void _saveToLocal() {
+    try {
+      final cartData = _items.map((item) => item.toJson()).toList();
+      StorageService.saveCart('cart_items', cartData);
+    } catch (e) {
+      print('Error saving cart: $e');
+    }
+  }
+
+  // Load from local storage
   void loadFromLocal() {
-    // Implement local storage load
+    try {
+      final cartData = StorageService.getCart('cart_items');
+      if (cartData != null && cartData is List) {
+        _items = cartData.map((item) => CartItem.fromJson(item)).toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error loading cart: $e');
+    }
   }
 }

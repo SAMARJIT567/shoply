@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import '../models/product_model.dart';
+import '../services/local/storage_service.dart';
 
 class WishlistProvider extends ChangeNotifier {
   List<Product> _items = [];
 
   List<Product> get items => _items;
   int get totalItems => _items.length;
+
+  WishlistProvider() {
+    loadFromLocal();
+  }
 
   // Add to wishlist
   void addItem(Product product) {
@@ -21,6 +26,15 @@ class WishlistProvider extends ChangeNotifier {
     _items.removeWhere((item) => item.id == productId);
     notifyListeners();
     _saveToLocal();
+  }
+
+  // Remove at index
+  void removeAt(int index) {
+    if (index >= 0 && index < _items.length) {
+      _items.removeAt(index);
+      notifyListeners();
+      _saveToLocal();
+    }
   }
 
   // Check if in wishlist
@@ -44,7 +58,35 @@ class WishlistProvider extends ChangeNotifier {
     _saveToLocal();
   }
 
+  // Move all to cart (returns items to add)
+  List<Product> moveAllToCart() {
+    final itemsToMove = List<Product>.from(_items);
+    _items.clear();
+    notifyListeners();
+    _saveToLocal();
+    return itemsToMove;
+  }
+
+  // Save to local storage
   void _saveToLocal() {
-    // Implement local storage save
+    try {
+      final wishlistData = _items.map((item) => item.toJson()).toList();
+      StorageService.saveWishlist('wishlist_items', wishlistData);
+    } catch (e) {
+      print('Error saving wishlist: $e');
+    }
+  }
+
+  // Load from local storage
+  void loadFromLocal() {
+    try {
+      final wishlistData = StorageService.getWishlist('wishlist_items');
+      if (wishlistData != null && wishlistData is List) {
+        _items = wishlistData.map((item) => Product.fromJson(item)).toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error loading wishlist: $e');
+    }
   }
 }

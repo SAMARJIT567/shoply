@@ -1,17 +1,18 @@
+// screens/product/product_detail_screen.dart
+// (Updated with full implementation matching the mockup)
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/product_model.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../core/theme/colors.dart';
+import '../../core/widgets/custom_bottom_nav.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String productId;
 
-  const ProductDetailScreen({
-    super.key,
-    required this.productId,
-  });
+  const ProductDetailScreen({super.key, required this.productId});
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -20,9 +21,9 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Product? product;
   String? selectedColor;
-  String? selectedSize;
   int quantity = 1;
   bool isLoading = true;
+  int _currentImageIndex = 0;
 
   @override
   void initState() {
@@ -34,13 +35,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     // Simulate API call
     await Future.delayed(const Duration(seconds: 1));
 
-    // Sample product - replace with actual API call
     setState(() {
       product = Product(
         id: widget.productId,
         name: 'boAt Airdopes 141 True Wireless Earbuds',
         brand: 'boAt',
-        description: 'Experience crystal clear audio with boAt Airdopes 141. Features include immersive sound, long battery life, and comfortable fit.',
+        description:
+            'Experience crystal clear audio with boAt Airdopes 141. Features include immersive sound, long battery life, and comfortable fit.',
         price: 1499,
         originalPrice: 1999,
         discount: 25,
@@ -66,85 +67,97 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // App Bar
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                color: Colors.grey[100],
-                child: Center(
-                  child: Icon(
-                    Icons.headphones,
-                    size: 80,
-                    color: Colors.grey[400],
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          // Custom App Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Shoply.',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
-              ),
+                IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: () {},
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.shopping_cart_outlined),
+                  onPressed: () {},
+                  padding: EdgeInsets.zero,
+                ),
+              ],
             ),
-            actions: [
-              Consumer<WishlistProvider>(
-                builder: (context, wishlist, child) {
-                  final isWishlisted = wishlist.isInWishlist(product!.id);
-                  return IconButton(
-                    icon: Icon(
-                      isWishlisted ? Icons.favorite : Icons.favorite_border,
-                      color: isWishlisted ? Colors.red : null,
-                    ),
-                    onPressed: () {
-                      wishlist.toggleWishlist(product!);
-                    },
-                  );
-                },
-              ),
-            ],
           ),
 
-          // Product Details
-          SliverToBoxAdapter(
-            child: Padding(
+          // Body
+          Expanded(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Breadcrumb
-                  Row(
-                    children: [
-                      Text(
-                        'Home > Electronics > Headphones > ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textLight,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          product!.name,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Home > Electronics > Headphones > ${product!.brand}',
+                    style: TextStyle(fontSize: 12, color: AppColors.textLight),
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Product Name
+                  // Product Image
+                  Container(
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.headphones,
+                        size: 80,
+                        color: Colors.grey[400],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Product Name & Brand
                   Text(
                     product!.brand,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: AppColors.textLight,
                     ),
                   ),
@@ -181,7 +194,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Price
                   Row(
@@ -191,7 +204,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: Colors.green,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -205,16 +218,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                       const SizedBox(width: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.1),
+                          color: Colors.red.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '-${product!.discount.toStringAsFixed(0)}%',
                           style: const TextStyle(
-                            color: Colors.green,
+                            color: Colors.red,
                             fontWeight: FontWeight.bold,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -224,10 +241,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   const SizedBox(height: 4),
                   const Text(
                     'Inclusive of all taxes',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textLight,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.textLight),
                   ),
 
                   const SizedBox(height: 16),
@@ -242,13 +256,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.credit_card, color: Colors.blue),
+                        Icon(Icons.credit_card, size: 20, color: Colors.blue),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Bank Offer: 10% Instant Discount on SBI Credit Cards',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -265,15 +279,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
-                  // Color Selection
+                  // Select Color
                   const Text(
                     'Select Color',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -292,26 +303,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         labelStyle: TextStyle(
                           color: isSelected ? Colors.white : null,
                         ),
+                        backgroundColor: Colors.grey[100],
                       );
                     }).toList(),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // Features
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildFeatureIcon(Icons.verified, '1 Year Warranty'),
-                      const SizedBox(width: 16),
-                      _buildFeatureIcon(Icons.return_icon, '7 Days Replacement'),
-                      const SizedBox(width: 16),
-                      _buildFeatureIcon(Icons.local_shipping, 'Free Shipping'),
-                      const SizedBox(width: 16),
-                      _buildFeatureIcon(Icons.support_agent, '24/7 Support'),
+                      _buildFeatureChip(Icons.verified, '1 Year Warranty'),
+                      _buildFeatureChip(
+                        Icons.return_icon,
+                        '7 Days Replacement',
+                      ),
+                      _buildFeatureChip(Icons.local_shipping, 'Free Shipping'),
+                      _buildFeatureChip(Icons.support_agent, '24/7 Support'),
                     ],
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // Quantity
                   Row(
@@ -332,7 +345,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: Row(
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.remove),
+                              icon: const Icon(Icons.remove, size: 18),
                               onPressed: () {
                                 if (quantity > 1) {
                                   setState(() {
@@ -358,7 +371,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.add),
+                              icon: const Icon(Icons.add, size: 18),
                               onPressed: () {
                                 setState(() {
                                   quantity++;
@@ -378,19 +391,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Action Buttons
+                  // Action Buttons - Matching single-product-page.png
                   Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton.icon(
+                        child: OutlinedButton.icon(
                           icon: const Icon(Icons.shopping_cart),
                           label: const Text('Add to Cart'),
                           onPressed: () {
-                            final cart = Provider.of<CartProvider>(context, listen: false);
+                            final cart = Provider.of<CartProvider>(
+                              context,
+                              listen: false,
+                            );
                             cart.addItem(
                               product: product!,
                               color: selectedColor!,
-                              size: selectedSize ?? '',
+                              size: '',
                               quantity: quantity,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -400,14 +416,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               ),
                             );
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.primary,
+                          style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
-                              side: BorderSide(color: AppColors.primary),
+                              side: const BorderSide(color: AppColors.primary),
                             ),
+                            foregroundColor: AppColors.primary,
                           ),
                         ),
                       ),
@@ -415,7 +430,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
-                            // Buy now functionality
+                            // Buy now
                           },
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -434,24 +449,100 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
           ),
+
+          // Bottom Navigation
+          Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 4,
+                  offset: Offset(0, -2),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(Icons.home_outlined, 'Home', 0),
+                  _buildNavItem(Icons.category_outlined, 'Categories', 1),
+                  Consumer<WishlistProvider>(
+                    builder: (context, wishlist, child) {
+                      final isWishlisted = wishlist.isInWishlist(product!.id);
+                      return _buildNavItem(
+                        isWishlisted ? Icons.favorite : Icons.favorite_border,
+                        'Wishlist',
+                        2,
+                        isActive: isWishlisted,
+                        onTap: () {
+                          wishlist.toggleWishlist(product!);
+                        },
+                      );
+                    },
+                  ),
+                  _buildNavItem(Icons.shopping_bag_outlined, 'Orders', 3),
+                  _buildNavItem(Icons.person_outline, 'Account', 4),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildFeatureIcon(IconData icon, String label) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+  Widget _buildFeatureChip(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500),
           ),
-        ),
-      ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavItem(
+    IconData icon,
+    String label,
+    int index, {
+    bool isActive = false,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap ?? () {},
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: isActive ? AppColors.primary : AppColors.textLight,
+            size: 24,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              color: isActive ? AppColors.primary : AppColors.textLight,
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

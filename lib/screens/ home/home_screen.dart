@@ -1,13 +1,14 @@
+// screens/home/home_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/widgets/custom_bottom_nav.dart';
-import '../../core/widgets/custom_app_bar.dart';
+import '../../core/theme/colors.dart';
 import '../../providers/cart_provider.dart';
-import '../../providers/wishlist_provider.dart';
 import 'widgets/search_bar.dart';
 import 'widgets/category_tabs.dart';
 import 'widgets/flash_deals.dart';
-import 'widgets/best_sellers.dart';
+import 'widgets/best_selling_products.dart';
+import 'widgets/summer_collection_banner.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,16 +18,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
+  int _selectedIndex = 0;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: 'Shoply',
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Shopping',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.search, color: AppColors.textPrimary),
             onPressed: () {
               // Navigate to search
             },
@@ -36,15 +48,18 @@ class _HomeScreenState extends State<HomeScreen> {
               return Stack(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.shopping_cart_outlined),
+                    icon: const Icon(
+                      Icons.shopping_cart_outlined,
+                      color: AppColors.textPrimary,
+                    ),
                     onPressed: () {
-                      // Navigate to cart
+                      Navigator.pushNamed(context, '/cart');
                     },
                   ),
                   if (cart.totalItems > 0)
                     Positioned(
-                      right: 8,
-                      top: 8,
+                      right: 4,
+                      top: 4,
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
@@ -52,8 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           shape: BoxShape.circle,
                         ),
                         constraints: const BoxConstraints(
-                          minWidth: 18,
-                          minHeight: 18,
+                          minWidth: 20,
+                          minHeight: 20,
                         ),
                         child: Text(
                           cart.totalItems.toString(),
@@ -75,32 +90,64 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            // Search Bar
-            SearchBar(),
+          children: [
+            // Search Bar - Matching mockup
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: SearchBar(),
+            ),
 
-            // Category Tabs
-            CategoryTabs(),
+            // Summer Collection Banner - Matching homepage.png
+            const SummerCollectionBanner(),
 
-            // Flash Deals
-            FlashDeals(),
+            const SizedBox(height: 16),
 
-            // Best Selling Products
-            BestSellers(),
+            // Category Tabs - Matching homepage.png
+            const CategoryTabs(),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 16),
+
+            // Flash Deals - Matching homepage.png
+            const FlashDeals(),
+
+            const SizedBox(height: 16),
+
+            // Best Selling Products - Matching homepage.png
+            const BestSellingProducts(),
+
+            const SizedBox(height: 80),
           ],
         ),
       ),
       bottomNavigationBar: CustomBottomNav(
-        currentIndex: _currentIndex,
+        currentIndex: _selectedIndex,
         onTap: (index) {
           setState(() {
-            _currentIndex = index;
+            _selectedIndex = index;
           });
-          // Navigate to respective screens
+          _navigateToScreen(index);
         },
       ),
     );
+  }
+
+  void _navigateToScreen(int index) {
+    switch (index) {
+      case 0:
+        // Already on home
+        break;
+      case 1:
+        Navigator.pushNamed(context, '/categories');
+        break;
+      case 2:
+        Navigator.pushNamed(context, '/wishlist');
+        break;
+      case 3:
+        Navigator.pushNamed(context, '/orders');
+        break;
+      case 4:
+        Navigator.pushNamed(context, '/account');
+        break;
+    }
   }
 }
