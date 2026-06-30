@@ -1,92 +1,61 @@
 import 'package:flutter/material.dart';
-import '../models/product_model.dart';
-import '../services/local/storage_service.dart';
+
+class WishlistItem {
+  final String id;
+  final String name;
+  final String brand;
+  final double price;
+  final double originalPrice;
+  final String image;
+  final double rating;
+  final int reviews;
+  final String discount;
+  
+  WishlistItem({
+    required this.id,
+    required this.name,
+    required this.brand,
+    required this.price,
+    required this.originalPrice,
+    required this.image,
+    required this.rating,
+    required this.reviews,
+    required this.discount,
+  });
+}
 
 class WishlistProvider extends ChangeNotifier {
-  List<Product> _items = [];
-
-  List<Product> get items => _items;
+  List<WishlistItem> _items = [];
+  
+  List<WishlistItem> get items => _items;
   int get totalItems => _items.length;
-
-  WishlistProvider() {
-    loadFromLocal();
-  }
-
-  // Add to wishlist
-  void addItem(Product product) {
-    if (!_items.any((item) => item.id == product.id)) {
-      _items.add(product);
+  
+  void addItem(WishlistItem item) {
+    if (!_items.any((i) => i.id == item.id)) {
+      _items.add(item);
       notifyListeners();
-      _saveToLocal();
     }
   }
-
-  // Remove from wishlist
-  void removeItem(String productId) {
-    _items.removeWhere((item) => item.id == productId);
+  
+  void removeItem(String id) {
+    _items.removeWhere((item) => item.id == id);
     notifyListeners();
-    _saveToLocal();
   }
-
-  // Remove at index
-  void removeAt(int index) {
-    if (index >= 0 && index < _items.length) {
-      _items.removeAt(index);
-      notifyListeners();
-      _saveToLocal();
-    }
+  
+  bool isInWishlist(String id) {
+    return _items.any((item) => item.id == id);
   }
-
-  // Check if in wishlist
-  bool isInWishlist(String productId) {
-    return _items.any((item) => item.id == productId);
-  }
-
-  // Toggle wishlist
-  void toggleWishlist(Product product) {
-    if (isInWishlist(product.id)) {
-      removeItem(product.id);
+  
+  void toggleWishlist(WishlistItem item) {
+    if (isInWishlist(item.id)) {
+      removeItem(item.id);
     } else {
-      addItem(product);
+      addItem(item);
     }
   }
-
-  // Clear wishlist
+  
   void clearWishlist() {
     _items.clear();
     notifyListeners();
-    _saveToLocal();
-  }
-
-  // Move all to cart (returns items to add)
-  List<Product> moveAllToCart() {
-    final itemsToMove = List<Product>.from(_items);
-    _items.clear();
-    notifyListeners();
-    _saveToLocal();
-    return itemsToMove;
-  }
-
-  // Save to local storage
-  void _saveToLocal() {
-    try {
-      final wishlistData = _items.map((item) => item.toJson()).toList();
-      StorageService.saveWishlist('wishlist_items', wishlistData);
-    } catch (e) {
-      print('Error saving wishlist: $e');
-    }
-  }
-
-  // Load from local storage
-  void loadFromLocal() {
-    try {
-      final wishlistData = StorageService.getWishlist('wishlist_items');
-      if (wishlistData != null && wishlistData is List) {
-        _items = wishlistData.map((item) => Product.fromJson(item)).toList();
-        notifyListeners();
-      }
-    } catch (e) {
-      print('Error loading wishlist: $e');
-    }
   }
 }

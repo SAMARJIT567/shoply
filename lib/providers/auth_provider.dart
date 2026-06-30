@@ -1,96 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../models/user_model.dart';
-import '../services/api/auth_service.dart';
+
+class User {
+  final String name;
+  final String email;
+  final String phone;
+  final String? avatar;
+  
+  User({
+    required this.name,
+    required this.email,
+    required this.phone,
+    this.avatar,
+  });
+}
 
 class AuthProvider extends ChangeNotifier {
   User? _user;
-  bool _isLoading = false;
   bool _isAuthenticated = false;
-
+  bool _isLoading = false;
+  
   User? get user => _user;
-  bool get isLoading => _isLoading;
   bool get isAuthenticated => _isAuthenticated;
-
-  final AuthService _authService = AuthService();
-
-  AuthProvider() {
-    _loadUser();
-  }
-
-  // Login
+  bool get isLoading => _isLoading;
+  
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     notifyListeners();
-
-    try {
-      final user = await _authService.login(email, password);
-      _user = user;
+    
+    // Simulate API call
+    await Future.delayed(const Duration(seconds: 2));
+    
+    if (email == 'test@example.com' && password == 'Password123') {
+      _user = User(
+        name: 'Samarjit Kashyap',
+        email: email,
+        phone: '+91 91234 56789',
+      );
       _isAuthenticated = true;
-      await _saveUser(user);
       _isLoading = false;
       notifyListeners();
       return true;
-    } catch (e) {
-      _isLoading = false;
-      notifyListeners();
-      return false;
     }
+    
+    _isLoading = false;
+    notifyListeners();
+    return false;
   }
 
-  // Register
-  Future<bool> register(User user, String password) async {
+  Future<bool> register(String name, String email, String phone, String password) async {
     _isLoading = true;
     notifyListeners();
-
-    try {
-      final newUser = await _authService.register(user, password);
-      _user = newUser;
-      _isAuthenticated = true;
-      await _saveUser(newUser);
-      _isLoading = false;
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _isLoading = false;
-      notifyListeners();
-      return false;
-    }
+    
+    // Simulate API call
+    await Future.delayed(const Duration(seconds: 2));
+    
+    _user = User(
+      name: name,
+      email: email,
+      phone: phone,
+    );
+    _isAuthenticated = true;
+    _isLoading = false;
+    notifyListeners();
+    return true;
   }
-
-  // Logout
-  Future<void> logout() async {
+  
+  void logout() {
     _user = null;
     _isAuthenticated = false;
-    await _clearUser();
     notifyListeners();
-  }
-
-  // Save user to local storage
-  Future<void> _saveUser(User user) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user', user.toJson().toString());
-    await prefs.setBool('is_authenticated', true);
-  }
-
-  // Load user from local storage
-  Future<void> _loadUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    final userString = prefs.getString('user');
-    final isAuthenticated = prefs.getBool('is_authenticated') ?? false;
-
-    if (userString != null && isAuthenticated) {
-      // Parse user from JSON
-      // _user = User.fromJson(jsonDecode(userString));
-      _isAuthenticated = true;
-      notifyListeners();
-    }
-  }
-
-  // Clear user from local storage
-  Future<void> _clearUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('user');
-    await prefs.setBool('is_authenticated', false);
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
+import '../../app/theme/colors.dart';
 
 class LoadingWidget extends StatelessWidget {
   final String? message;

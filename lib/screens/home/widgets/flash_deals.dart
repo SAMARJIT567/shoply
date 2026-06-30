@@ -1,6 +1,6 @@
 // screens/home/widgets/flash_deals.dart
 import 'package:flutter/material.dart';
-import '../../../core/theme/colors.dart';
+import 'package:shoply/app/theme/colors.dart';
 
 class FlashDeals extends StatelessWidget {
   const FlashDeals({super.key});
@@ -27,7 +27,7 @@ class FlashDeals extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
+                      color: Colors.red.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Row(

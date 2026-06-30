@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+import '../local/storage_service.dart';
 import 'api_client.dart';
 import '../../models/user_model.dart';
 
@@ -13,28 +13,48 @@ class AuthService {
         data: {'email': email, 'password': password},
       );
 
-      // Save token
+      final userData = response.data['user'];
       final token = response.data['token'];
-      await _saveToken(token);
+      final refreshToken = response.data['refreshToken'];
 
-      return User.fromJson(response.data['user']);
+      // Save to local storage
+      await StorageService.saveToken(token);
+      if (refreshToken != null) {
+        await StorageService.saveRefreshToken(refreshToken);
+      }
+      await StorageService.saveUserData(userData);
+
+      return User.fromJson(userData);
     } catch (e) {
       rethrow;
     }
   }
 
   // Register
-  Future<User> register(User user, String password) async {
+  Future<User> register({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
     try {
       final response = await _apiClient.post(
         '/auth/register',
-        data: {...user.toJson(), 'password': password},
+        data: {
+          'name': name,
+          'email': email,
+          'phone': phone,
+          'password': password,
+        },
       );
 
+      final userData = response.data['user'];
       final token = response.data['token'];
-      await _saveToken(token);
 
-      return User.fromJson(response.data['user']);
+      await StorageService.saveToken(token);
+      await StorageService.saveUserData(userData);
+
+      return User.fromJson(userData);
     } catch (e) {
       rethrow;
     }
@@ -44,31 +64,35 @@ class AuthService {
   Future<void> logout() async {
     try {
       await _apiClient.post('/auth/logout');
-      await _clearToken();
-    } catch (e) {
-      rethrow;
+    } finally {
+      await StorageService.clearAuthData();
     }
   }
 
-  // Get current user
+  // Get current user profile
   Future<User> getCurrentUser() async {
     try {
       final response = await _apiClient.get('/auth/me');
-      return User.fromJson(response.data['user']);
+      final userData = response.data['user'];
+      await StorageService.saveUserData(userData);
+      return User.fromJson(userData);
     } catch (e) {
       rethrow;
     }
   }
 
-  // Save token
-  Future<void> _saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('auth_token', token);
+  // Update profile
+  Future<User> updateProfile(Map<String, dynamic> data) async {
+    try {
+      final response = await _apiClient.patch('/auth/profile', data: data);
+      final userData = response.data['user'];
+      await StorageService.saveUserData(userData);
+      return User.fromJson(userData);
+    } catch (e) {
+      rethrow;
+    }
   }
 
-  // Clear token
-  Future<void> _clearToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('auth_token');
-  }
+  // Check if logged in
+  bool isLoggedIn() => StorageService.isUserLoggedIn();
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
+import '../../app/theme/colors.dart';
 
 class EmptyState extends StatelessWidget {
   final String title;

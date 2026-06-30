@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/colors.dart';
+import 'package:shoply/app/theme/colors.dart';
 
 class SummerCollectionBanner extends StatelessWidget {
   const SummerCollectionBanner({super.key});
@@ -18,7 +18,7 @@ class SummerCollectionBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.red.withOpacity(0.3),
+            color: Colors.red.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
+import 'package:shoply/app/theme/colors.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String text;

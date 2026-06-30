@@ -1,3 +1,5 @@
+import 'package:shoply/models/user_model.dart';
+
 class Order {
   final String id;
   final List<OrderItem> items;

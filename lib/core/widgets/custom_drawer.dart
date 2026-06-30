@@ -1,6 +1,4 @@
-// core/widgets/custom_drawer.dart
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -8,477 +6,289 @@ class CustomDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      child: Container(
-        color: Colors.white,
-        child: ListView(
-          padding: EdgeInsets.zero,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+      ),
+      child: SafeArea(
+        child: Column(
           children: [
-            // User header
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(color: AppColors.primary),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  const CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      Icons.person,
-                      size: 30,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Samarjit Kashyap',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const Text(
-                    'samarjitkashyap@gmail.com',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.star, color: Colors.amber, size: 16),
-                        SizedBox(width: 4),
-                        Text(
-                          'Shopify Premium',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'You are saving more with Premium',
-                    style: TextStyle(color: Colors.white70, fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
-
-            // Main Menu
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text(
-                'MAIN MENU',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textLight,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-            _buildDrawerItem(Icons.home_outlined, 'Home', '/'),
-            _buildDrawerItem(
-              Icons.category_outlined,
-              'Categories',
-              '/categories',
-            ),
-            _buildDrawerItem(
-              Icons.local_offer_outlined,
-              'Deals & Offers (New)',
-              '/deals',
-              isNew: true,
-            ),
-            _buildDrawerItem(Icons.favorite_border, 'Wishlist', '/wishlist'),
-            _buildDrawerItem(Icons.shopping_cart_outlined, 'Cart (4)', '/cart'),
-            _buildDrawerItem(Icons.shopping_bag_outlined, 'Orders', '/orders'),
-            _buildDrawerItem(
-              Icons.location_on_outlined,
-              'My Addresses',
-              '/addresses',
-            ),
-            _buildDrawerItem(
-              Icons.confirmation_number_outlined,
-              'Coupons',
-              '/coupons',
-            ),
-            _buildDrawerItem(
-              Icons.account_balance_wallet_outlined,
-              'Wallet',
-              '/wallet',
-            ),
-            _buildDrawerItem(
-              Icons.history,
-              'Recently Viewed',
-              '/recently-viewed',
-            ),
-
-            const Divider(),
-
-            // Account
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 8, 20, 8),
-              child: Text(
-                'ACCOUNT',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textLight,
-                  letterSpacing: 1,
-                ),
-              ),
-            ),
-            _buildDrawerItem(
-              Icons.settings_outlined,
-              'Account Settings',
-              '/settings',
-            ),
-            _buildDrawerItem(
-              Icons.payment,
-              'Payment Methods',
-              '/payment-methods',
-            ),
-            _buildDrawerItem(
-              Icons.notifications_outlined,
-              'Notifications',
-              '/notifications',
-            ),
-            _buildDrawerItem(Icons.help_outline, 'Help & Support', '/help'),
-            _buildDrawerItem(Icons.info_outline, 'About Us', '/about'),
-            _buildDrawerItem(Icons.logout, 'Logout', '/logout', isLogout: true),
-
-            const Divider(),
-
-            // Invite Friends
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.purple[50],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Invite Friends',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        'Refer your friends & earn\nexclusive rewards',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textLight,
-                        ),
-                      ),
-                    ],
-                  ),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.purple,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      minimumSize: const Size(80, 32),
-                    ),
-                    child: const Text('Invite Now'),
-                  ),
-                ],
-              ),
-            ),
-
-            const Divider(),
-
-            // Summer Sale Banner
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFF6B6B), Color(0xFFFF8E8E)],
-                ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Summer Sale',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'Up to 50% Off',
-                    style: TextStyle(color: Colors.white, fontSize: 14),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Shop Now →',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const Divider(),
-
-            // Deals of the Day
-            Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: AppColors.cardShadow,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Deals of the Day',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'Ends in 08:45:32',
-                          style: TextStyle(
-                            color: Colors.red,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 20),
+                  // User Profile Section
                   Row(
                     children: [
                       Container(
-                        width: 50,
-                        height: 50,
+                        width: 60,
+                        height: 60,
                         decoration: BoxDecoration(
-                          color: Colors.grey[100],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.watch,
-                          size: 30,
-                          color: Colors.grey,
+                          shape: BoxShape.circle,
+                          image: const DecorationImage(
+                            image: NetworkImage('https://img.freepik.com/free-psd/3d-illustration-person-with-sunglasses_23-2149436188.jpg'),
+                            fit: BoxFit.cover,
+                          ),
+                          border: Border.all(color: Colors.blue[100]!, width: 2),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Noise ColorFit Pro 4 Smartwatch',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Samarjit Kashyap',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.star,
-                                  size: 12,
-                                  color: Colors.amber,
-                                ),
-                                const SizedBox(width: 4),
-                                const Text(
-                                  '4.5',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '(982)',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: AppColors.textLight,
-                                  ),
-                                ),
-                              ],
+                          ),
+                          Text(
+                            'samarjitkashyap@gmail.com',
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 12,
                             ),
-                            Row(
-                              children: [
-                                const Text(
-                                  '₹2,799',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '-30%',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.red,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-
-            const Divider(),
-
-            // Top Categories
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Top Categories',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 20),
+                  
+                  // Premium Banner
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.blue[50],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.workspace_premium_outlined, color: Colors.blue),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Shoply Premium',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                              Text(
+                                'You are saving more with Premium',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.blue, size: 20),
+                      ],
+                    ),
                   ),
-                  Text(
-                    'View All',
-                    style: TextStyle(fontSize: 13, color: AppColors.primary),
+                  
+                  const SizedBox(height: 24),
+                  const Text(
+                    'MAIN MENU',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  _buildMenuItem(Icons.home_outlined, 'Home', isSelected: true),
+                  _buildMenuItem(Icons.grid_view_outlined, 'Categories'),
+                  _buildMenuItem(Icons.local_offer_outlined, 'Deals & Offers', badge: 'New'),
+                  _buildMenuItem(Icons.favorite_border, 'Wishlist'),
+                  _buildMenuItem(Icons.shopping_cart_outlined, 'Cart', count: '4'),
+                  _buildMenuItem(Icons.shopping_bag_outlined, 'Orders'),
+                  _buildMenuItem(Icons.location_on_outlined, 'My Addresses'),
+                  _buildMenuItem(Icons.confirmation_number_outlined, 'Coupons'),
+                  _buildMenuItem(Icons.account_balance_wallet_outlined, 'Wallet'),
+                  _buildMenuItem(Icons.history, 'Recently Viewed'),
+                  
+                  const SizedBox(height: 24),
+                  const Text(
+                    'ACCOUNT',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  _buildMenuItem(Icons.person_outline, 'Account Settings'),
+                  _buildMenuItem(Icons.payment_outlined, 'Payment Methods'),
+                  _buildMenuItem(Icons.notifications_none, 'Notifications'),
+                  _buildMenuItem(Icons.help_outline, 'Help & Support'),
+                  _buildMenuItem(Icons.info_outline, 'About Us'),
+                  _buildMenuItem(Icons.logout, 'Logout', color: Colors.red),
+                  
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+            
+            // Invite Friends Card
+            Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue[50]?.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.blue[100]!),
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Invite Friends',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.blue,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Refer your friends & earn\nexclusive rewards',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.black54,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Invite Now',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Icon(Icons.chevron_right, color: Colors.blue, size: 16),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    right: -10,
+                    bottom: -10,
+                    child: Image.network(
+                      'https://cdn-icons-png.flaticon.com/512/4213/4213958.png',
+                      width: 60,
+                      height: 60,
+                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.card_giftcard, size: 40, color: Colors.blue),
+                    ),
                   ),
                 ],
               ),
             ),
-
-            // Category icons
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildCategoryIcon(Icons.devices, 'Electronics'),
-                  _buildCategoryIcon(Icons.face, 'Fashion'),
-                  _buildCategoryIcon(Icons.home, 'Home'),
-                  _buildCategoryIcon(Icons.spa, 'Beauty'),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDrawerItem(
+  Widget _buildMenuItem(
     IconData icon,
-    String title,
-    String route, {
-    bool isNew = false,
-    bool isLogout = false,
+    String title, {
+    bool isSelected = false,
+    String? badge,
+    String? count,
+    Color? color,
   }) {
-    return ListTile(
-      leading: Icon(icon, color: isLogout ? Colors.red : AppColors.textPrimary),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: isLogout ? Colors.red : AppColors.textPrimary,
-          fontWeight: isNew ? FontWeight.w600 : FontWeight.normal,
-        ),
-      ),
-      trailing: isNew
-          ? Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.red,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Text(
-                'New',
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: isSelected ? Colors.blue[50] : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          leading: Icon(
+            icon,
+            color: color ?? (isSelected ? Colors.blue : Colors.black87),
+            size: 22,
+          ),
+          title: Row(
+            children: [
+              Text(
+                title,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                  color: color ?? (isSelected ? Colors.blue : Colors.black87),
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  fontSize: 14,
                 ),
               ),
-            )
-          : null,
-      onTap: () {
-        Navigator.pop(context);
-        if (!isLogout) {
-          // Navigate to route
-        }
-      },
-    );
-  }
-
-  Widget _buildCategoryIcon(IconData icon, String label) {
-    return Column(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+              if (badge != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    badge,
+                    style: TextStyle(
+                      color: Colors.red[400],
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+              if (count != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    count,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
-          child: Icon(icon, color: AppColors.primary, size: 24),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 16,
+            color: isSelected ? Colors.blue : Colors.grey[400],
+          ),
+          onTap: () {},
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: AppColors.textLight),
-        ),
-      ],
+      ),
     );
   }
 }

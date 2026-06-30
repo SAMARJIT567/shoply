@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/widgets/custom_bottom_nav.dart';
-import '../../core/widgets/custom_app_bar.dart';
-import '../../core/theme/colors.dart';
+import 'widgets/order_card.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -11,233 +9,174 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  int _selectedIndex = 3;
-  int _selectedTab =
-      0; // 0: All, 1: Processing, 2: Shipped, 3: Delivered, 4: Returns
-
-  final List<Map<String, dynamic>> orders = [
-    {
-      'id': '#SHPLY-25052678',
-      'items': 'boAt Airdopes 141',
-      'date': '26 May, 2025',
-      'total': '₹1,548',
-      'status': 'Delivered',
-      'statusColor': AppColors.orderDelivered,
-      'icon': Icons.headphones,
-    },
-    {
-      'id': '#SHPLY-25052675',
-      'items': 'Noise ColorFit Pro 4',
-      'date': '25 May, 2025',
-      'total': '₹2,799',
-      'status': 'Shipped',
-      'statusColor': AppColors.orderShipped,
-      'icon': Icons.watch,
-    },
-    {
-      'id': '#SHPLY-25052670',
-      'items': 'Safari Venture Backpack',
-      'date': '24 May, 2025',
-      'total': '₹1,599',
-      'status': 'Processing',
-      'statusColor': AppColors.orderProcessing,
-      'icon': Icons.backpack,
-    },
-  ];
-
-  final List<String> tabs = [
-    'All Orders',
-    'Processing',
-    'Shipped',
-    'Delivered',
-    'Returns',
-  ];
+  int _selectedTabIndex = 0;
+  final List<String> _tabs = ['All', 'On the Way', 'Delivered', 'Cancelled'];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(title: 'My Orders', showBackButton: false),
-      body: Column(
+    return Material(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Tab bar
-          Container(
-            height: 50,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: tabs.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final isSelected = _selectedTab == index;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedTab = index;
-                    });
-                  },
+          // Sticky Search Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
+                    height: 50,
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : Colors.grey[100],
-                      borderRadius: BorderRadius.circular(20),
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(25),
                     ),
-                    child: Text(
-                      tabs[index],
-                      style: TextStyle(
-                        color: isSelected
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.normal,
-                        fontSize: 13,
+                    child: const TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search your orders...',
+                        hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                        prefixIcon: Icon(Icons.search, color: Colors.grey),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(vertical: 15),
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+                const SizedBox(width: 12),
+                const Icon(Icons.filter_list_outlined, color: Colors.grey),
+              ],
             ),
           ),
 
-          // Orders list
+          // Scrollable Section
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final order = orders[index];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: AppColors.cardShadow,
-                  ),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                // Header & Summary
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Order header
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            order['id'] as String,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: (order['statusColor'] as Color)
-                                  .withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              order['status'] as String,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: order['statusColor'] as Color,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'My Orders',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            width: 50,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(
-                              order['icon'] as IconData,
-                              size: 30,
-                              color: Colors.grey[400],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  order['items'] as String,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  order['date'] as String,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textLight,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            order['total'] as String,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () {},
-                            child: const Text('Track Order'),
-                          ),
-                          const SizedBox(width: 8),
-                          ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 6,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text('View Details'),
-                          ),
-                        ],
+                      const Text(
+                        'Total 24 orders placed',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),
-                );
-              },
+                ),
+
+                // Status Tabs (Filter)
+                Container(
+                  height: 60,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    itemCount: _tabs.length,
+                    itemBuilder: (context, index) {
+                      final bool isSelected = _selectedTabIndex == index;
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Material(
+                          color: isSelected ? Colors.blue : Colors.blue[50]?.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(20),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _selectedTabIndex = index;
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isSelected ? Colors.blue : Colors.blue[100]!,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                _tabs[index],
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : Colors.blue,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Order List
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: const [
+                      OrderCard(
+                        orderId: 'SHPLY-982341',
+                        items: 'boAt Airdopes 141 True Wireless Earbuds and 1 other item',
+                        date: '28 May 2025, 02:30 PM',
+                        total: '₹2,499',
+                        status: 'Processing',
+                        statusColor: Colors.blue,
+                        imageUrl: 'https://m.media-amazon.com/images/I/510+S978mXL._SL1500_.jpg',
+                      ),
+                      OrderCard(
+                        orderId: 'SHPLY-971203',
+                        items: 'Noise ColorFit Pro 4 Smartwatch - Charcoal Black',
+                        date: '25 May 2025, 11:15 AM',
+                        total: '₹2,799',
+                        status: 'Delivered',
+                        statusColor: Colors.green,
+                        imageUrl: 'https://m.media-amazon.com/images/I/61S9aVnRZDL._SL1500_.jpg',
+                      ),
+                      OrderCard(
+                        orderId: 'SHPLY-960192',
+                        items: 'Safari Venture 35L Water Resistant Backpack',
+                        date: '20 May 2025, 09:45 AM',
+                        total: '₹1,599',
+                        status: 'Delivered',
+                        statusColor: Colors.green,
+                        imageUrl: 'https://m.media-amazon.com/images/I/81L9fW46VVL._SL1500_.jpg',
+                      ),
+                      OrderCard(
+                        orderId: 'SHPLY-952310',
+                        items: 'Campus Oxyfit Men\'s Running Shoes - White',
+                        date: '15 May 2025, 04:20 PM',
+                        total: '₹1,699',
+                        status: 'Cancelled',
+                        statusColor: Colors.red,
+                        imageUrl: 'https://m.media-amazon.com/images/I/71ZDY6S3sGL._SL1500_.jpg',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 30),
+              ],
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: CustomBottomNav(
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
       ),
     );
   }

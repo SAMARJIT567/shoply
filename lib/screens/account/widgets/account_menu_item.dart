@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/colors.dart';
+import 'package:shoply/app/theme/colors.dart';
 
 class AccountMenuItem extends StatelessWidget {
   final IconData icon;
